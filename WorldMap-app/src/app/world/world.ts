@@ -1,71 +1,52 @@
 import { Component } from '@angular/core';
-import { AfterViewInit } from '@angular/core';
 
 @Component({
   selector: 'app-world',
+  standalone: true,
   imports: [],
   templateUrl: './world.html',
-  styleUrl: './world.css'
+  styleUrls: ['./world.css']
 })
-export class World implements AfterViewInit{
+export class World {
 
-  ngAfterViewInit(): void {
-    // Logic to run after the view initializes
-    const map = document.getElementById('worldMap') as SVGSVGElement | null;
-    if (!map) return;
+  selected: {
+    name: string; capital: string; region: string; income: string;
+    lending: string; coords: string;
+  } | null = null;
+
+  // Event handler (click)
+  async onMapClick(event: MouseEvent) {
+  const target = event.target;
+  if (!(target instanceof SVGPathElement)) return;
+
+  const countryCode = (target.id || '').toUpperCase();
+  if (!countryCode) return;
+
+  // Highlight selected country
+  document.querySelectorAll('path.active').forEach(path => path.classList.remove('active'));
+  target.classList.add('active');
+
+  const url = `https://api.worldbank.org/v2/country/${countryCode}?format=json`;
+  console.log('WB API URL:', url);
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    const countryData = data[1][0];
     
-    // Add clidk Listener to each country path
-    const paths = map.querySelectorAll<SVGPathElement>('path[id]');
-    paths.forEach(p => p.addEventListener('click', (e) => this.onCountryClick(e)));
+
+    this.selected = {
+      name: countryData.name,
+      capital: countryData.capitalCity,
+      region: countryData.region.value,
+      income: countryData.incomeLevel.value,
+      lending: countryData.lendingType.value,
+      coords: countryData.latitude && data.longitude ? `${data.latitude}, ${data.longitude}` : 'N/A'
+    };
+  } catch (error) {
+    console.error('Error fetching country data:', error);
+    this.selected = null;
   }
-
-  private async onCountryClick(e: Event) {
-    const path = e.currentTarget as SVGPathElement;
-    const iso2 = (path.id || '').toUpperCase();
-
-    // highligt the selected country
-    document.querySelectorAll('path.active').forEach(p => p.classList.remove('active'));
-    path.classList.add('active');
-
-    // DOM ref for facts
-    const nameEl = document.getElementById('c-name')!;
-    const capitalEl= document.getElementById('c-capital')!;
-    const regionEl= document.getElementById('c-region')!;
-    const incomeEl= document.getElementById('c-income')!;
-    const lendingEl= document.getElementById('c-lending')!;
-    const coordsEl= document.getElementById('c-coords')!;
-    const errEl= document.getElementById('c-error')!;
-
-    // Clear previous data
-    nameEl.textContent = '';
-    capitalEl.textContent = '';
-    regionEl.textContent = '';
-    incomeEl.textContent = '';
-    lendingEl.textContent = '';
-    coordsEl.textContent = '';
-    errEl.textContent = 'Loading...';
-
-    try {
-      const url = `https://api.worldbank.org/v2/country/${iso2}?format=json`;
-      const json = await (await fetch(url)).json();
-      const c = json[1][0];
-
-      if (!c) {
-        errEl.textContent = 'No data found for this country.';
-        return;
-      }
-
-      // Populate data
-      nameEl.textContent = c.name || 'N/A';
-      capitalEl.textContent = c.capitalCity || 'N/A';
-      regionEl.textContent = c.region.value || 'N/A';
-      incomeEl.textContent = c.incomeLevel.value || 'N/A';
-      lendingEl.textContent = c.lendingType.value || 'N/A';
-      coordsEl.textContent = c.latitude && c.longitude ? `${c.latitude}, ${c.longitude}` : 'N/A';
-      errEl.textContent = '';
-    } catch {
-      errEl.textContent = 'Error fetching country data.';
-    }
-  }
-
+}
 }
