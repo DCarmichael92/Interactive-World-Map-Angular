@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { count } from 'rxjs';
 
 @Component({
   selector: 'app-world',
@@ -11,7 +12,7 @@ export class World {
 
   selected: {
     name: string; capital: string; region: string; income: string;
-    lending: string; coords: string;
+    lending: string; adminRegion: string;
   } | null = null;
 
   // Event handler (click)
@@ -42,7 +43,7 @@ export class World {
       region: countryData.region.value,
       income: countryData.incomeLevel.value,
       lending: countryData.lendingType.value,
-      coords: countryData.latitude && data.longitude ? `${data.latitude}, ${data.longitude}` : 'N/A'
+      adminRegion: countryData.adminregion.value,
     };
   } catch (error) {
     console.error('Error fetching country data:', error);
