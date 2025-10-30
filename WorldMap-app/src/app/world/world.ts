@@ -1,53 +1,33 @@
 import { Component } from '@angular/core';
-import { count } from 'rxjs';
+import { CountryLookup } from '../services/country-lookup';
+import { NgIf, NgClass } from '@angular/common';
+
+type CountryInfo = {
+  name:string; capital:string; region:string; income:string;
+  lending:string; adminRegion:string; 
+};
 
 @Component({
   selector: 'app-world',
   standalone: true,
-  imports: [],
+  imports: [NgIf, NgClass],
   templateUrl: './world.html',
   styleUrls: ['./world.css']
 })
 export class World {
 
-  selected: {
-    name: string; capital: string; region: string; income: string;
-    lending: string; adminRegion: string;
-  } | null = null;
+  selectedCode = ''; // highlighted country code
+  selected: CountryInfo | null = null;
 
-  // Event handler (click)
-  async onMapClick(event: MouseEvent) {
-  const target = event.target;
-  if (!(target instanceof SVGPathElement)) return;
+  constructor(private countryService: CountryLookup) {}
 
-  const countryCode = (target.id || '').toUpperCase();
-  if (!countryCode) return;
-
-  // Highlight selected country
-  document.querySelectorAll('path.active').forEach(path => path.classList.remove('active'));
-  target.classList.add('active');
-
-  const url = `https://api.worldbank.org/v2/country/${countryCode}?format=json`;
-  console.log('WB API URL:', url);
-
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-
-    const countryData = data[1][0];
-    
-
-    this.selected = {
-      name: countryData.name,
-      capital: countryData.capitalCity,
-      region: countryData.region.value,
-      income: countryData.incomeLevel.value,
-      lending: countryData.lendingType.value,
-      adminRegion: countryData.adminregion.value,
-    };
-  } catch (error) {
-    console.error('Error fetching country data:', error);
+  selectCountry(code: string) {
+    this.selectedCode = code.toUpperCase();
     this.selected = null;
+
+    this.countryService.getCountryData(this.selectedCode).subscribe(data => {
+      this.selected = data; // right columbn display
+    });
   }
-}
-}
+  }
+
