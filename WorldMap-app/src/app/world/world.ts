@@ -8,7 +8,7 @@ import { SvgCountrySelect } from './svg-country-select';
 @Component({
   selector: 'app-world',
   standalone: true,
-  imports: [NgIf, SvgCountrySelect],
+  imports: [SvgCountrySelect, NgIf],
   templateUrl: './world.html',
   styleUrls: ['./world.css']
 })
