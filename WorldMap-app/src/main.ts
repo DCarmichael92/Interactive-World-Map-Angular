@@ -3,5 +3,6 @@ import { AppComponent } from './app/app';
 import { provideHttpClient } from '@angular/common/http';
 
 bootstrapApplication(AppComponent, {
-    providers: [provideHttpClient()]
-});
+  providers: [
+    provideHttpClient()]
+})
